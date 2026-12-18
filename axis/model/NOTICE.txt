@@ -1,0 +1,16 @@
+SO-101 geometry and kinematics
+The Robot Studio SO-101 from MuJoCo Menagerie, revision
+370c43965323c0944b433b202aac5058b5f907a9, robotstudio_so101
+https://github.com/google-deepmind/mujoco_menagerie/tree/370c43965323c0944b433b202aac5058b5f907a9/robotstudio_so101
+Apache License 2.0, see SO101-LICENSE.txt.
+
+RUA changes: indexed and quantized the local copy of the MJCF visual
+meshes, recalculated normals, separated motor horn faces, and extracted
+the joint hierarchy for rendering. Collision meshes were omitted.
+The conversion source is axis/build_model.py. The runtime asset
+so101-lite.bin was further simplified with axis/build_lite.py.
+
+Three.js r182
+Copyright 2010-2025 Three.js Authors
+https://github.com/mrdoob/three.js
+MIT, see THREE-LICENSE.txt. The two minified ES modules are unmodified.

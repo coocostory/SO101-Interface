@@ -1,0 +1,23 @@
+# Local app state, credentials and physical setup
+.local/
+data/
+.env
+.env.*
+!.env.example
+calibration/
+*.log
+*.jsonl
+*.pem
+*.key
+
+# Generated files and development environments
+*.app/
+*.py[cod]
+__pycache__/
+.venv*/
+node_modules/
+playwright-report/
+test-results/
+MUJOCO_LOG.TXT
+axis/model/so101.bin
+.DS_Store

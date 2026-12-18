@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>local.so101.interface.capture</string>
+    <key>CFBundleName</key>
+    <string>SO-101 Camera</string>
+    <key>CFBundleExecutable</key>
+    <string>Capture</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>NSCameraUseContinuityCameraDeviceType</key>
+    <true/>
+    <key>NSCameraUsageDescription</key>
+    <string>Show the selected wrist camera or optional iPhone view in Space Live.</string>
+</dict>
+</plist>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RUA Space · SO-101 实机空间控制</title>
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/live.css">
+  <script type="module" src="/live.js"></script>
+</head>
+<body>
+  <header>
+    <h1><i data-icon="cube-3d-sphere"></i>RUA <em>Space</em></h1>
+    <strong id="hardware">SO-101 实机</strong>
+    <span class="signal" id="link">等待连接</span>
+    <div class="spacer"></div>
+    <span class="note" id="limits">仅机械关节限位</span>
+    <span class="note" id="auth">点按一步 · 长按连续 · 松开即停</span>
+    <span id="counter">动作 <output id="count">—</output> 次</span>
+    <button id="bindings" disabled aria-haspopup="dialog" aria-controls="keyDialog" title="快捷键设置"><i data-icon="keyboard"></i>快捷键</button>
+    <button id="manual" disabled>开启控制</button>
+  </header>
+  <main>
+    <section class="cameras" id="cameras">
+      <article class="panel camera" id="wristPanel">
+        <div class="bar">
+          <h2><i data-icon="video"></i>腕部相机</h2>
+          <div class="spacer"></div><span id="fps" class="note"></span>
+          <button class="icon rotate" aria-label="旋转腕部画面" title="旋转 90°"><i data-icon="rotate-clockwise"></i></button>
+          <button class="icon expand" aria-label="展开腕部画面" title="展开 / 收起"><i data-icon="maximize"></i></button>
+        </div>
+        <div class="view"><canvas id="wrist" width="960" height="540" aria-label="腕部实时画面"></canvas></div>
+      </article>
+      <article class="panel camera" id="auxPanel" hidden>
+        <div class="bar">
+          <h2><i data-icon="camera"></i>第二相机</h2>
+          <div class="spacer"></div>
+          <button class="icon rotate" aria-label="旋转第二相机画面" title="旋转 90°"><i data-icon="rotate-clockwise"></i></button>
+          <button class="icon expand" aria-label="展开第二相机画面" title="展开 / 收起"><i data-icon="maximize"></i></button>
+        </div>
+        <div class="view"><canvas id="third" width="960" height="540" aria-label="外部实时画面"></canvas></div>
+      </article>
+    </section>
+    <section class="desk">
+      <article class="panel modelPanel">
+        <div class="modelBox">
+          <canvas id="model" aria-label="SO-101 实时模型，拖动旋转，滚轮缩放"></canvas>
+          <h2><i data-icon="cube"></i>实机姿态</h2>
+          <button class="icon" id="recenter" aria-label="还原三维视角" title="还原三维视角"><i data-icon="rotate-2"></i></button>
+          <canvas id="compass" width="200" height="200" aria-label="随视角转动的底座坐标轴"></canvas>
+          <span class="orbit note">拖动旋转 · 滚轮缩放</span>
+          <span id="modelNote">载入三维模型…</span>
+        </div>
+        <div class="coords"><span class="note" title="模型估算，非两指中点">夹爪参考点</span>
+          <span><b>X</b><output id="x">—</output></span>
+          <span><b>Y</b><output id="y">—</output></span>
+          <span><b>Z</b><output id="z">—</output></span>
+          <span class="note">mm</span>
+        </div>
+      </article>
+      <article class="panel controls">
+        <div class="bar">
+          <h2 title="按底座坐标系移动"><i data-icon="arrows-move"></i>空间移动</h2>
+          <div class="spacer"></div>
+          <span class="note" id="axesHint">底座坐标系</span>
+          <span id="rate" title="三档调节六向移动和夹爪开合，微升、微降和调腕固定用慢速">平移 <output id="step">—</output> mm</span>
+          <div class="steps" role="group" aria-label="移动和夹爪速度">
+            <button disabled data-speed="slow" aria-pressed="false">低速</button>
+            <button disabled data-speed="normal" aria-pressed="true">常规</button>
+            <button disabled data-speed="fast" aria-pressed="false">高速</button>
+          </div>
+        </div>
+        <div class="layout">
+          <div class="axes">
+            <div class="pad" role="group" aria-label="水平移动">
+              <button disabled data-dir="forward" title="前进 X+"><i data-icon="arrow-up"></i>前进<kbd>W</kbd></button>
+              <button disabled data-dir="left" title="左移 Y+"><i data-icon="arrow-left"></i>左移<kbd>A</kbd></button>
+              <button id="stop" aria-label="停止控制"><i data-icon="player-stop"></i>停止<kbd>Esc</kbd></button>
+              <button disabled data-dir="right" title="右移 Y−"><i data-icon="arrow-right"></i>右移<kbd>D</kbd></button>
+              <button disabled data-dir="back" title="后退 X−"><i data-icon="arrow-down"></i>后退<kbd>S</kbd></button>
+            </div>
+            <div class="height" role="group" aria-label="垂直移动">
+              <button disabled data-dir="up" title="上升 Z+"><i data-icon="chevrons-up"></i>上升<kbd>E</kbd></button>
+              <button disabled data-dir="down" title="下降 Z−"><i data-icon="chevrons-down"></i>下降<kbd>Q</kbd></button>
+            </div>
+            <div class="height fine" role="group" aria-label="保持夹爪姿态微调高度">
+              <button disabled data-dir="fineUp" data-precision="z"><i data-icon="chevron-up"></i>微升<small data-step-mm>—</small></button>
+              <button disabled data-dir="fineDown" data-precision="z"><i data-icon="chevron-down"></i>微降<small data-step-mm>—</small></button>
+            </div>
+          </div>
+          <div class="tools">
+            <div class="pair" role="group" aria-label="腕部俯仰">
+              <div><span>J4 俯仰 <small data-step-deg>—</small></span><span><output id="pitch">—</output>°</span></div>
+              <button disabled data-dir="pitchUp" data-precision="wrist"><i data-icon="chevron-up"></i>抬腕</button>
+              <button disabled data-dir="pitchDown" data-precision="wrist"><i data-icon="chevron-down"></i>俯腕</button>
+            </div>
+            <div class="pair" role="group" aria-label="腕部旋转">
+              <div><span>J5 旋转 <small data-step-deg>—</small></span><span><output id="roll">—</output>°</span></div>
+              <button disabled data-dir="rollMinus" data-precision="wrist">旋转 −</button>
+              <button disabled data-dir="rollPlus" data-precision="wrist">旋转 +</button>
+            </div>
+            <div class="pair grip" role="group" aria-label="夹爪控制">
+              <div>夹爪开度<span><output id="jaw">—</output>%</span></div>
+              <button disabled data-dir="open"><i data-icon="arrows-move-horizontal"></i>张开<small id="plus"></small></button>
+              <button disabled data-dir="close"><i data-icon="arrows-minimize"></i>闭合<small id="minus"></small></button>
+            </div>
+          </div>
+        </div>
+        <div id="foot" role="status"><i data-icon="info-circle"></i><span id="notice">等待实机反馈和腕部画面…</span></div>
+      </article>
+    </section>
+  </main>
+  <dialog id="keyDialog" aria-labelledby="keyTitle" aria-describedby="keyHelp">
+    <div class="keyTop">
+      <h2 id="keyTitle" tabindex="-1" autofocus><i data-icon="keyboard"></i>快捷键设置</h2>
+      <div class="spacer"></div>
+      <span>退出后需重新开启控制</span>
+    </div>
+    <p id="keyHelp">点击动作，再按新键或 Shift 组合键。Esc 取消录入，操作时始终可以用 Esc 停止。</p>
+    <div id="keyGroups"></div>
+    <div class="keyBottom">
+      <button id="resetKeys"><i data-icon="rotate-2"></i>恢复默认</button>
+      <span id="keyStatus" role="status" aria-live="polite"></span>
+      <button id="restoreKey" hidden>还原此键</button>
+      <button id="swapKeys" hidden>交换键位</button>
+      <button id="closeKeys">完成</button>
+    </div>
+  </dialog>
+</body>
+</html>

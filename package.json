@@ -1,0 +1,12 @@
+{
+  "name": "so101-interface",
+  "private": true,
+  "description": "Development tools for the SO-101 operator interface",
+  "scripts": {
+    "test": "node --test tests/space-live-ui.cjs tests/space-ui.cjs"
+  },
+  "devDependencies": {
+    "meshoptimizer": "0.22.0",
+    "playwright": "1.60.0"
+  }
+}
